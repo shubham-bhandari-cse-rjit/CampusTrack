@@ -20,6 +20,8 @@ SET time_zone = "+00:00";
 --
 -- Database: `campustrack`
 --
+CREATE DATABASE IF NOT EXISTS `campustrack` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `campustrack`;
 
 -- --------------------------------------------------------
 
@@ -44,7 +46,7 @@ INSERT INTO `branches` (`id`, `branch_code`, `branch_name`) VALUES
 (4, 'ECE', 'Electronics and Communication Engineering'),
 (5, 'EE', 'Electrical Engineering'),
 (6, 'MCA', 'Master of Computer Applications'),
-(7, 'AU', 'AU'),
+(7, 'AU', 'Automobile Engineering'),
 (8, 'AIML', 'Artificial Intelligence and Machine Learning'),
 (9, 'DS', 'Data Science');
 
@@ -66,7 +68,15 @@ CREATE TABLE `branch_hods` (
 --
 
 INSERT INTO `branch_hods` (`id`, `branch_id`, `faculty_user_id`, `assigned_at`) VALUES
-(1, 1, 3, '2026-12-13 09:45:39');
+(1, 1, 3, '2026-12-13 09:45:39'),
+(2, 2, 2, '2026-12-18 04:00:00'),
+(3, 3, 4, '2026-12-18 04:00:00'),
+(4, 4, 5, '2026-12-18 04:00:00'),
+(5, 5, 6, '2026-12-18 04:00:00'),
+(6, 6, 7, '2026-12-18 04:00:00'),
+(7, 7, 8, '2026-12-18 04:00:00'),
+(8, 8, 9, '2026-12-18 04:00:00'),
+(9, 9, 10, '2026-12-18 04:00:00');
 
 -- --------------------------------------------------------
 
@@ -84,7 +94,7 @@ CREATE TABLE `complaints` (
   `photo` varchar(255) DEFAULT NULL,
   `department_id` int(11) NOT NULL,
   `assigned_to` int(11) DEFAULT NULL,
-  `status` enum('Pending','In Progress','Resolved') DEFAULT 'Pending',
+  `status` enum('Pending','Seen','Completed') DEFAULT 'Pending',
   `created_at` timestamp NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -95,6 +105,21 @@ CREATE TABLE `complaints` (
 INSERT INTO `complaints` (`id`, `student_id`, `title`, `category`, `description`, `location`, `photo`, `department_id`, `assigned_to`, `status`, `created_at`) VALUES
 (1, 1, 'fan', 'Classroom', 'not work', '101', NULL, 1, 3, 'Pending', '2026-12-13 15:30:02'),
 (2, 1, 'smart bord classroom', 'Classroom', 'problem', 'sl12', NULL, 1, 3, 'Pending', '2026-12-14 10:58:36');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `complaint_remarks`
+--
+
+CREATE TABLE `complaint_remarks` (
+  `id` int(11) NOT NULL,
+  `complaint_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `remark` text NOT NULL,
+  `status_snapshot` varchar(30) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -148,8 +173,16 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `role`, `enrollment_number`, `faculty_id`, `branch`, `semester`, `designation`, `department_id`, `created_at`, `branch_id`, `faculty_type`) VALUES
 (1, 'VISHAL SINGH JODHANA', 'vr353954@gmail.com', '$2y$12$PnSOUaaOqwG7hcUTywzsC.hBN2IkbIvgZ0ID//v/9NtP5nPBBfHPa', 'student', '0902cs241154', NULL, 'CSE', '5', NULL, NULL, '2026-12-13 07:27:27', 1, NULL),
-(2, 'ram', 'ram123@gmail.com', '$2y$12$yaSfPa15hiBqVCk3gO5mx.gpqlWHVH5Fa.kkM4WpuFgRFdt7USXwC', 'faculty', NULL, '0011', NULL, NULL, 'hod', 1, '2026-12-13 07:30:43', NULL, 'faculty'),
-(3, 'Yograj Sharma', 'yograj123@gmail.com', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '01', 'CSE', NULL, 'hod', 1, '2026-12-13 09:45:39', 1, 'hod');
+(2, 'ram', 'ram123@gmail.com', '$2y$12$yaSfPa15hiBqVCk3gO5mx.gpqlWHVH5Fa.kkM4WpuFgRFdt7USXwC', 'faculty', NULL, '0011', 'IT', NULL, 'hod', 1, '2026-12-13 07:30:43', 2, 'hod'),
+(3, 'Yograj Sharma', 'yograj123@gmail.com', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '01', 'CSE', NULL, 'hod', 1, '2026-12-13 09:45:39', 1, 'hod'),
+(4, 'ME HOD', 'hod.me@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '03', 'ME', NULL, 'HOD', 1, '2026-12-18 04:00:00', 3, 'hod'),
+(5, 'ECE HOD', 'hod.ece@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '04', 'ECE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 4, 'hod'),
+(6, 'EE HOD', 'hod.ee@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '05', 'EE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 5, 'hod'),
+(7, 'MCA HOD', 'hod.mca@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '06', 'MCA', NULL, 'HOD', 1, '2026-12-18 04:00:00', 6, 'hod'),
+(8, 'AU HOD', 'hod.au@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '07', 'AU', NULL, 'HOD', 1, '2026-12-18 04:00:00', 7, 'hod'),
+(9, 'AIML HOD', 'hod.aiml@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '08', 'AIML', NULL, 'HOD', 1, '2026-12-18 04:00:00', 8, 'hod'),
+(10, 'DS HOD', 'hod.ds@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '09', 'DS', NULL, 'HOD', 1, '2026-12-18 04:00:00', 9, 'hod'),
+(11, 'Campus Admin', 'admin@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'admin', NULL, NULL, NULL, NULL, 'Administrator', 6, '2026-12-18 04:00:00', NULL, NULL);
 
 --
 -- Indexes for dumped tables
@@ -178,6 +211,14 @@ ALTER TABLE `complaints`
   ADD KEY `student_id` (`student_id`),
   ADD KEY `department_id` (`department_id`),
   ADD KEY `idx_assigned_to` (`assigned_to`);
+
+--
+-- Indexes for table `complaint_remarks`
+--
+ALTER TABLE `complaint_remarks`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_complaint_remarks_complaint` (`complaint_id`),
+  ADD KEY `idx_complaint_remarks_user` (`user_id`);
 
 --
 -- Indexes for table `departments`
@@ -211,13 +252,19 @@ ALTER TABLE `branches`
 -- AUTO_INCREMENT for table `branch_hods`
 --
 ALTER TABLE `branch_hods`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `complaints`
 --
 ALTER TABLE `complaints`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `complaint_remarks`
+--
+ALTER TABLE `complaint_remarks`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `departments`
@@ -229,7 +276,7 @@ ALTER TABLE `departments`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- Constraints for dumped tables
@@ -249,6 +296,13 @@ ALTER TABLE `complaints`
   ADD CONSTRAINT `complaints_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `complaints_ibfk_2` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`),
   ADD CONSTRAINT `fk_complaint_assigned_to` FOREIGN KEY (`assigned_to`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `complaint_remarks`
+--
+ALTER TABLE `complaint_remarks`
+  ADD CONSTRAINT `fk_complaint_remarks_complaint` FOREIGN KEY (`complaint_id`) REFERENCES `complaints` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_complaint_remarks_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `users`
