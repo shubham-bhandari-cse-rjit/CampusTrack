@@ -173,15 +173,15 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `role`, `enrollment_number`, `faculty_id`, `branch`, `semester`, `designation`, `department_id`, `created_at`, `branch_id`, `faculty_type`) VALUES
 (1, 'VISHAL SINGH JODHANA', '0902cs241154@rjit.ac.in', '$2y$12$PnSOUaaOqwG7hcUTywzsC.hBN2IkbIvgZ0ID//v/9NtP5nPBBfHPa', 'student', '0902cs241154', NULL, 'CSE', '5', NULL, NULL, '2026-12-13 07:27:27', 1, NULL),
-(2, 'ram', 'ram123@gmail.com', '$2y$12$yaSfPa15hiBqVCk3gO5mx.gpqlWHVH5Fa.kkM4WpuFgRFdt7USXwC', 'faculty', NULL, '0011', 'IT', NULL, 'hod', 1, '2026-12-13 07:30:43', 2, 'hod'),
-(3, 'Yograj Sharma', 'yograj123@gmail.com', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '01', 'CSE', NULL, 'hod', 1, '2026-12-13 09:45:39', 1, 'hod'),
-(4, 'ME HOD', 'hod.me@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '03', 'ME', NULL, 'HOD', 1, '2026-12-18 04:00:00', 3, 'hod'),
-(5, 'ECE HOD', 'hod.ece@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '04', 'ECE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 4, 'hod'),
-(6, 'EE HOD', 'hod.ee@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '05', 'EE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 5, 'hod'),
-(7, 'MCA HOD', 'hod.mca@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '06', 'MCA', NULL, 'HOD', 1, '2026-12-18 04:00:00', 6, 'hod'),
-(8, 'AU HOD', 'hod.au@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '07', 'AU', NULL, 'HOD', 1, '2026-12-18 04:00:00', 7, 'hod'),
-(9, 'AIML HOD', 'hod.aiml@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '08', 'AIML', NULL, 'HOD', 1, '2026-12-18 04:00:00', 8, 'hod'),
-(10, 'DS HOD', 'hod.ds@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '09', 'DS', NULL, 'HOD', 1, '2026-12-18 04:00:00', 9, 'hod'),
+(2, 'ram', 'ram@rjit.ac.in', '$2y$12$yaSfPa15hiBqVCk3gO5mx.gpqlWHVH5Fa.kkM4WpuFgRFdt7USXwC', 'faculty', NULL, '0011', 'IT', NULL, 'hod', 1, '2026-12-13 07:30:43', 2, 'hod'),
+(3, 'Yograj Sharma', 'yograj.sharma@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '01', 'CSE', NULL, 'hod', 1, '2026-12-13 09:45:39', 1, 'hod'),
+(4, 'ME HOD', 'hod.me@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '03', 'ME', NULL, 'HOD', 1, '2026-12-18 04:00:00', 3, 'hod'),
+(5, 'ECE HOD', 'hod.ece@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '04', 'ECE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 4, 'hod'),
+(6, 'EE HOD', 'hod.ee@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '05', 'EE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 5, 'hod'),
+(7, 'MCA HOD', 'hod.mca@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '06', 'MCA', NULL, 'HOD', 1, '2026-12-18 04:00:00', 6, 'hod'),
+(8, 'AU HOD', 'hod.au@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '07', 'AU', NULL, 'HOD', 1, '2026-12-18 04:00:00', 7, 'hod'),
+(9, 'AIML HOD', 'hod.aiml@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '08', 'AIML', NULL, 'HOD', 1, '2026-12-18 04:00:00', 8, 'hod'),
+(10, 'DS HOD', 'hod.ds@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '09', 'DS', NULL, 'HOD', 1, '2026-12-18 04:00:00', 9, 'hod'),
 (11, 'Campus Admin', 'admin@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'admin', NULL, NULL, NULL, NULL, 'Administrator', 6, '2026-12-18 04:00:00', NULL, NULL);
 
 --

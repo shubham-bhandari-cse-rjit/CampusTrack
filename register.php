@@ -102,6 +102,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error = "Students must register with an authorized RJIT college email (e.g., 0902cs241173@rjit.ac.in).";
     }
 
+    if (!$error && $role === "faculty" && !is_valid_faculty_college_email($email)) {
+        $error = "Faculty/HOD must register with an authorized RJIT name email (e.g., name@rjit.ac.in, without 0902).";
+    }
+
     if (!$error && strlen($password) < 8) {
         $error = "Password must be at least 8 characters!";
     }
@@ -287,9 +291,7 @@ button {
 
 <label>College Email</label>
 <input type="email" name="email" id="emailInput" placeholder="Enter your email" required>
-<small id="studentEmailHint" class="hidden" style="margin-top:6px; color:#475569; font-size:12px;">
-    Students must use their RJIT college email (e.g., 0902cs241173@rjit.ac.in).
-</small>
+<small id="emailHint" class="hidden" style="margin-top:6px; color:#475569; font-size:12px;"></small>
 
 <label>Register As</label>
 <select name="role" id="role" required>
@@ -391,7 +393,7 @@ const role = document.getElementById("role");
 const studentFields = document.getElementById("studentFields");
 const facultyFields = document.getElementById("facultyFields");
 const emailInput = document.getElementById("emailInput");
-const studentEmailHint = document.getElementById("studentEmailHint");
+const emailHint = document.getElementById("emailHint");
 
 function setContainerDisabled(container, disabled) {
     container.querySelectorAll("input, select, textarea").forEach((el) => {
@@ -402,8 +404,9 @@ function setContainerDisabled(container, disabled) {
 function updateFields() {
     studentFields.classList.add("hidden");
     facultyFields.classList.add("hidden");
-    studentEmailHint.classList.add("hidden");
-    studentEmailHint.style.display = "";
+    emailHint.classList.add("hidden");
+    emailHint.style.display = "";
+    emailHint.textContent = "";
     emailInput.removeAttribute("pattern");
     emailInput.removeAttribute("title");
     emailInput.placeholder = "Enter your college email";
@@ -412,8 +415,9 @@ function updateFields() {
 
     if (role.value === "student") {
         studentFields.classList.remove("hidden");
-        studentEmailHint.classList.remove("hidden");
-        studentEmailHint.style.display = "block";
+        emailHint.textContent = "Students must use their RJIT college email (e.g., 0902cs241173@rjit.ac.in).";
+        emailHint.classList.remove("hidden");
+        emailHint.style.display = "block";
         emailInput.pattern = "^0902[A-Za-z]{2,6}[0-9]{4,8}@rjit\\.ac\\.in$";
         emailInput.title = "Use your RJIT college email (e.g., 0902cs241173@rjit.ac.in)";
         emailInput.placeholder = "e.g., 0902cs241173@rjit.ac.in";
@@ -422,6 +426,12 @@ function updateFields() {
 
     if (role.value === "faculty") {
         facultyFields.classList.remove("hidden");
+        emailHint.textContent = "Faculty/HOD must use their RJIT name email (e.g., yograj.sharma@rjit.ac.in, without 0902).";
+        emailHint.classList.remove("hidden");
+        emailHint.style.display = "block";
+        emailInput.pattern = "^[A-Za-z][A-Za-z0-9._-]*@rjit\\.ac\\.in$";
+        emailInput.title = "Use your RJIT name email (e.g., yograj.sharma@rjit.ac.in, without 0902)";
+        emailInput.placeholder = "e.g., yograj.sharma@rjit.ac.in";
         setContainerDisabled(facultyFields, false);
     }
 }

@@ -18,7 +18,8 @@ function require_hod_auth(): int
     if (
         !isset($_SESSION["user_id"]) ||
         ($_SESSION["role"] ?? "") !== "faculty" ||
-        ($_SESSION["faculty_type"] ?? "") !== "hod"
+        ($_SESSION["faculty_type"] ?? "") !== "hod" ||
+        !is_valid_faculty_college_email((string) ($_SESSION["email"] ?? ""))
     ) {
         header("Location: ../login.php");
         exit();

@@ -235,6 +235,23 @@ function is_valid_student_college_email(string $email): bool
 }
 
 /**
+ * Validate whether an email matches the authorized RJIT teacher/faculty email format
+ * (name-based local part + @rjit.ac.in, without student 0902 enrollment prefix).
+ */
+function is_valid_faculty_college_email(string $email): bool
+{
+    $normalized = strtolower(trim($email));
+    if (filter_var($normalized, FILTER_VALIDATE_EMAIL) === false) {
+        return false;
+    }
+    if (is_valid_student_college_email($normalized) || str_starts_with($normalized, "0902")) {
+        return false;
+    }
+
+    return preg_match('/^[a-z][a-z0-9._-]*@rjit\.ac\.in$/', $normalized) === 1;
+}
+
+/**
  * Format a nullable database timestamp safely for display (avoids PHP 8.1+ strtotime(null) deprecation).
  */
 function format_display_datetime(?string $datetime): string

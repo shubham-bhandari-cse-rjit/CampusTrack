@@ -37,6 +37,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["login"])) {
 
                     $error = "Students can only log in with an authorized RJIT college email (e.g., 0902cs241173@rjit.ac.in).";
 
+                } elseif ($user["role"] === "faculty" && !is_valid_faculty_college_email((string) $user["email"])) {
+
+                    $error = "Faculty/HOD can only log in with an authorized RJIT name email (e.g., name@rjit.ac.in).";
+
                 } else {
 
                     session_regenerate_id(true);

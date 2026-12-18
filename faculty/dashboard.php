@@ -3,7 +3,11 @@ require_once "../db.php";
 require_once "../includes/complaint_helpers.php";
 
 ensure_session_started();
-if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "faculty") {
+if (
+    !isset($_SESSION["user_id"]) ||
+    ($_SESSION["role"] ?? "") !== "faculty" ||
+    !is_valid_faculty_college_email((string) ($_SESSION["email"] ?? ""))
+) {
     header("Location: ../login.php");
     exit();
 }

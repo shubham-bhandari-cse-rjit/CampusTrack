@@ -9,8 +9,9 @@
 - **Role-Based Authentication & Routing:**
   - Separate workflows and dashboards for **Students** (`student/dashboard.php`), **HODs** (`hod/dashboard.php`), **Faculty** (`faculty/dashboard.php`), and **Admins** (`admin/dashboard.php`), plus a landing page (`index.html`).
   - Proper session destruction and cookie cleanup on logout (`logout.php`).
-- **Authorized RJIT Student Email Enforcement:**
-  - Students can register and log in only with an authorized college email matching `0902<branch><digits>@rjit.ac.in` (for example, `0902cs241173@rjit.ac.in`).
+- **Authorized RJIT College Email Enforcement:**
+  - **Students** can register and log in only with a college enrollment email matching `0902<branch><digits>@rjit.ac.in` (for example, `0902cs241173@rjit.ac.in`).
+  - **Faculty & HODs** can register and log in only with a name-based `@rjit.ac.in` email (for example, `yograj.sharma@rjit.ac.in`), rejecting student `0902...` IDs and external email domains.
 - **Multi-Branch & Automated Complaint Routing:**
   - Supports 9 engineering branches (`CSE`, `IT`, `ME`, `ECE`, `EE`, `MCA`, `AU`, `AIML`, `DS`) mapped via `branches` and `branch_hods`.
   - **Academic / Classroom** complaints automatically route to the student's branch HOD (with fallback to the Admin queue if a branch has no assigned HOD).
