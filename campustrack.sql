@@ -164,25 +164,42 @@ CREATE TABLE `users` (
   `department_id` int(11) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   `branch_id` int(11) DEFAULT NULL,
-  `faculty_type` enum('faculty','hod') DEFAULT 'faculty'
+  `faculty_type` enum('faculty','hod') DEFAULT 'faculty',
+  `is_verified` tinyint(1) NOT NULL DEFAULT 0,
+  `verified_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `role`, `enrollment_number`, `faculty_id`, `branch`, `semester`, `designation`, `department_id`, `created_at`, `branch_id`, `faculty_type`) VALUES
-(1, 'VISHAL SINGH JODHANA', '0902cs241154@rjit.ac.in', '$2y$12$PnSOUaaOqwG7hcUTywzsC.hBN2IkbIvgZ0ID//v/9NtP5nPBBfHPa', 'student', '0902cs241154', NULL, 'CSE', '5', NULL, NULL, '2026-12-13 07:27:27', 1, NULL),
-(2, 'ram', 'ram@rjit.ac.in', '$2y$12$yaSfPa15hiBqVCk3gO5mx.gpqlWHVH5Fa.kkM4WpuFgRFdt7USXwC', 'faculty', NULL, '0011', 'IT', NULL, 'hod', 1, '2026-12-13 07:30:43', 2, 'hod'),
-(3, 'Yograj Sharma', 'yograj.sharma@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '01', 'CSE', NULL, 'hod', 1, '2026-12-13 09:45:39', 1, 'hod'),
-(4, 'ME HOD', 'hod.me@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '03', 'ME', NULL, 'HOD', 1, '2026-12-18 04:00:00', 3, 'hod'),
-(5, 'ECE HOD', 'hod.ece@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '04', 'ECE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 4, 'hod'),
-(6, 'EE HOD', 'hod.ee@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '05', 'EE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 5, 'hod'),
-(7, 'MCA HOD', 'hod.mca@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '06', 'MCA', NULL, 'HOD', 1, '2026-12-18 04:00:00', 6, 'hod'),
-(8, 'AU HOD', 'hod.au@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '07', 'AU', NULL, 'HOD', 1, '2026-12-18 04:00:00', 7, 'hod'),
-(9, 'AIML HOD', 'hod.aiml@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '08', 'AIML', NULL, 'HOD', 1, '2026-12-18 04:00:00', 8, 'hod'),
-(10, 'DS HOD', 'hod.ds@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '09', 'DS', NULL, 'HOD', 1, '2026-12-18 04:00:00', 9, 'hod'),
-(11, 'Campus Admin', 'admin@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'admin', NULL, NULL, NULL, NULL, 'Administrator', 6, '2026-12-18 04:00:00', NULL, NULL);
+INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `role`, `enrollment_number`, `faculty_id`, `branch`, `semester`, `designation`, `department_id`, `created_at`, `branch_id`, `faculty_type`, `is_verified`, `verified_at`) VALUES
+(1, 'VISHAL SINGH JODHANA', '0902cs241154@rjit.ac.in', '$2y$12$PnSOUaaOqwG7hcUTywzsC.hBN2IkbIvgZ0ID//v/9NtP5nPBBfHPa', 'student', '0902cs241154', NULL, 'CSE', '5', NULL, NULL, '2026-12-13 07:27:27', 1, NULL, 1, '2026-12-13 07:27:27'),
+(2, 'ram', 'ram@rjit.ac.in', '$2y$12$yaSfPa15hiBqVCk3gO5mx.gpqlWHVH5Fa.kkM4WpuFgRFdt7USXwC', 'faculty', NULL, '0011', 'IT', NULL, 'hod', 1, '2026-12-13 07:30:43', 2, 'hod', 1, '2026-12-13 07:30:43'),
+(3, 'Yograj Sharma', 'yograj.sharma@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '01', 'CSE', NULL, 'hod', 1, '2026-12-13 09:45:39', 1, 'hod', 1, '2026-12-13 09:45:39'),
+(4, 'ME HOD', 'hod.me@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '03', 'ME', NULL, 'HOD', 1, '2026-12-18 04:00:00', 3, 'hod', 1, '2026-12-18 04:00:00'),
+(5, 'ECE HOD', 'hod.ece@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '04', 'ECE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 4, 'hod', 1, '2026-12-18 04:00:00'),
+(6, 'EE HOD', 'hod.ee@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '05', 'EE', NULL, 'HOD', 1, '2026-12-18 04:00:00', 5, 'hod', 1, '2026-12-18 04:00:00'),
+(7, 'MCA HOD', 'hod.mca@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '06', 'MCA', NULL, 'HOD', 1, '2026-12-18 04:00:00', 6, 'hod', 1, '2026-12-18 04:00:00'),
+(8, 'AU HOD', 'hod.au@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '07', 'AU', NULL, 'HOD', 1, '2026-12-18 04:00:00', 7, 'hod', 1, '2026-12-18 04:00:00'),
+(9, 'AIML HOD', 'hod.aiml@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '08', 'AIML', NULL, 'HOD', 1, '2026-12-18 04:00:00', 8, 'hod', 1, '2026-12-18 04:00:00'),
+(10, 'DS HOD', 'hod.ds@rjit.ac.in', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '09', 'DS', NULL, 'HOD', 1, '2026-12-18 04:00:00', 9, 'hod', 1, '2026-12-18 04:00:00'),
+(11, 'Campus Admin', 'admin@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'admin', NULL, NULL, NULL, NULL, 'Administrator', 6, '2026-12-18 04:00:00', NULL, NULL, 1, '2026-12-18 04:00:00');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `email_otps`
+--
+
+CREATE TABLE `email_otps` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `otp_hash` varchar(255) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `attempts` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Indexes for dumped tables
@@ -239,6 +256,13 @@ ALTER TABLE `users`
   ADD KEY `fk_users_branch` (`branch_id`);
 
 --
+-- Indexes for table `email_otps`
+--
+ALTER TABLE `email_otps`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_email_otps_user` (`user_id`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -279,6 +303,12 @@ ALTER TABLE `users`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
+-- AUTO_INCREMENT for table `email_otps`
+--
+ALTER TABLE `email_otps`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- Constraints for dumped tables
 --
 
@@ -310,6 +340,12 @@ ALTER TABLE `complaint_remarks`
 ALTER TABLE `users`
   ADD CONSTRAINT `fk_users_branch` FOREIGN KEY (`branch_id`) REFERENCES `branches` (`id`),
   ADD CONSTRAINT `users_ibfk_1` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`);
+
+--
+-- Constraints for table `email_otps`
+--
+ALTER TABLE `email_otps`
+  ADD CONSTRAINT `fk_email_otps_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

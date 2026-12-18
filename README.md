@@ -9,9 +9,10 @@
 - **Role-Based Authentication & Routing:**
   - Separate workflows and dashboards for **Students** (`student/dashboard.php`), **HODs** (`hod/dashboard.php`), **Faculty** (`faculty/dashboard.php`), and **Admins** (`admin/dashboard.php`), plus a landing page (`index.html`).
   - Proper session destruction and cookie cleanup on logout (`logout.php`).
-- **Authorized RJIT College Email Enforcement:**
+- **Authorized RJIT College Email & OTP Verification:**
   - **Students** can register and log in only with a college enrollment email matching `0902<branch><digits>@rjit.ac.in` (for example, `0902cs241173@rjit.ac.in`).
   - **Faculty & HODs** can register and log in only with a name-based `@rjit.ac.in` email (for example, `yograj.sharma@rjit.ac.in`), rejecting student `0902...` IDs and external email domains.
+  - New accounts receive a 6-digit email OTP (`verify_otp.php`, `email_otps`) valid for 10 minutes with resend cooldown and attempt limits before login is allowed.
 - **Multi-Branch & Automated Complaint Routing:**
   - Supports 9 engineering branches (`CSE`, `IT`, `ME`, `ECE`, `EE`, `MCA`, `AU`, `AIML`, `DS`) mapped via `branches` and `branch_hods`.
   - **Academic / Classroom** complaints automatically route to the student's branch HOD (with fallback to the Admin queue if a branch has no assigned HOD).
@@ -53,7 +54,9 @@ CampusTrack/
 │   └── style.css                  # Shared styling for HOD, Faculty & Admin dashboards
 │
 ├── includes/
-│   └── complaint_helpers.php      # Shared CSRF, schema, status, email, date & upload helpers
+│   ├── complaint_helpers.php      # Shared CSRF, schema, status, email, date & upload helpers
+│   ├── mailer.php                 # Lightweight Core PHP SMTP client for OTP emails
+│   └── otp_helpers.php            # OTP generation, hashing, cooldown & verification helpers
 │
 ├── student/
 │   ├── dashboard.css              # Styling for student dashboard, tracker & complaints table
@@ -63,11 +66,13 @@ CampusTrack/
 │   └── submit_complaint.php       # Complaint form & automated branch/department routing
 │
 ├── campustrack.sql                # Complete MySQL schema (CREATE DATABASE/USE + seed data)
+├── config.example.php             # Sample SMTP config (copy to config.local.php for OTP emails)
 ├── db.php                         # MySQLi connection with exception handling
 ├── index.html                     # Public landing page linking to Login & Registration
-├── login.php                      # Multi-role login, CSRF check & student email validation
+├── login.php                      # Multi-role login, CSRF check & email/OTP verification
 ├── logout.php                     # Session & cookie cleanup, redirect to login
-├── register.php                   # Student (RJIT email enforced), Faculty & HOD registration
+├── register.php                   # Student/Faculty/HOD registration + OTP dispatch
+├── verify_otp.php                 # 6-digit email OTP verification & resend page
 └── README.md                      # Project documentation
 ```
 
@@ -78,5 +83,6 @@ CampusTrack/
 1. Place the `CampusTrack` folder inside your XAMPP `htdocs/` directory.
 2. Start **Apache** and **MySQL** from the XAMPP Control Panel.
 3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`) and import `campustrack.sql` (it includes `CREATE DATABASE IF NOT EXISTS campustrack` and `USE campustrack;`).
-4. Verify database credentials in `db.php` (defaults to `localhost`, user `root`, empty password, database `campustrack`).
-5. Open `http://localhost/CampusTrack/` in your browser.
+4. Copy `config.example.php` to `config.local.php` and fill in your SMTP credentials (for example, Gmail SMTP + App Password) so OTP verification emails can be sent.
+5. Verify database credentials in `db.php` (defaults to `localhost`, user `root`, empty password, database `campustrack`).
+6. Open `http://localhost/CampusTrack/` in your browser.
