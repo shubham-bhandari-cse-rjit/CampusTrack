@@ -15,7 +15,11 @@ function require_student_auth(): int
 {
     ensure_session_started();
 
-    if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "student") {
+    if (
+        !isset($_SESSION["user_id"]) ||
+        ($_SESSION["role"] ?? "") !== "student" ||
+        !is_valid_student_college_email((string) ($_SESSION["email"] ?? ""))
+    ) {
         header("Location: ../login.php");
         exit();
     }

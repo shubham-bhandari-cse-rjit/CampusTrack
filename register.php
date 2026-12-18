@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     $name = trim($_POST["full_name"] ?? "");
-    $email = trim($_POST["email"] ?? "");
+    $email = strtolower(trim($_POST["email"] ?? ""));
     $role = $_POST["role"] ?? "";
     $password = $_POST["password"] ?? "";
     $confirm = $_POST["confirm_password"] ?? "";
@@ -96,6 +96,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (!$error && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = "Enter a valid email!";
+    }
+
+    if (!$error && $role === "student" && !is_valid_student_college_email($email)) {
+        $error = "Students must register with an authorized RJIT college email (e.g., 0902cs241173@rjit.ac.in).";
     }
 
     if (!$error && strlen($password) < 8) {
@@ -282,7 +286,10 @@ button {
 <input type="text" name="full_name" required>
 
 <label>College Email</label>
-<input type="email" name="email" required>
+<input type="email" name="email" id="emailInput" placeholder="Enter your email" required>
+<small id="studentEmailHint" class="hidden" style="margin-top:6px; color:#475569; font-size:12px;">
+    Students must use their RJIT college email (e.g., 0902cs241173@rjit.ac.in).
+</small>
 
 <label>Register As</label>
 <select name="role" id="role" required>
@@ -383,6 +390,8 @@ Already have an account?
 const role = document.getElementById("role");
 const studentFields = document.getElementById("studentFields");
 const facultyFields = document.getElementById("facultyFields");
+const emailInput = document.getElementById("emailInput");
+const studentEmailHint = document.getElementById("studentEmailHint");
 
 function setContainerDisabled(container, disabled) {
     container.querySelectorAll("input, select, textarea").forEach((el) => {
@@ -393,11 +402,21 @@ function setContainerDisabled(container, disabled) {
 function updateFields() {
     studentFields.classList.add("hidden");
     facultyFields.classList.add("hidden");
+    studentEmailHint.classList.add("hidden");
+    studentEmailHint.style.display = "";
+    emailInput.removeAttribute("pattern");
+    emailInput.removeAttribute("title");
+    emailInput.placeholder = "Enter your college email";
     setContainerDisabled(studentFields, true);
     setContainerDisabled(facultyFields, true);
 
     if (role.value === "student") {
         studentFields.classList.remove("hidden");
+        studentEmailHint.classList.remove("hidden");
+        studentEmailHint.style.display = "block";
+        emailInput.pattern = "^0902[A-Za-z]{2,6}[0-9]{4,8}@rjit\\.ac\\.in$";
+        emailInput.title = "Use your RJIT college email (e.g., 0902cs241173@rjit.ac.in)";
+        emailInput.placeholder = "e.g., 0902cs241173@rjit.ac.in";
         setContainerDisabled(studentFields, false);
     }
 

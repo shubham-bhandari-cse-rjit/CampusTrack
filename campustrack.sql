@@ -172,7 +172,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `role`, `enrollment_number`, `faculty_id`, `branch`, `semester`, `designation`, `department_id`, `created_at`, `branch_id`, `faculty_type`) VALUES
-(1, 'VISHAL SINGH JODHANA', 'vr353954@gmail.com', '$2y$12$PnSOUaaOqwG7hcUTywzsC.hBN2IkbIvgZ0ID//v/9NtP5nPBBfHPa', 'student', '0902cs241154', NULL, 'CSE', '5', NULL, NULL, '2026-12-13 07:27:27', 1, NULL),
+(1, 'VISHAL SINGH JODHANA', '0902cs241154@rjit.ac.in', '$2y$12$PnSOUaaOqwG7hcUTywzsC.hBN2IkbIvgZ0ID//v/9NtP5nPBBfHPa', 'student', '0902cs241154', NULL, 'CSE', '5', NULL, NULL, '2026-12-13 07:27:27', 1, NULL),
 (2, 'ram', 'ram123@gmail.com', '$2y$12$yaSfPa15hiBqVCk3gO5mx.gpqlWHVH5Fa.kkM4WpuFgRFdt7USXwC', 'faculty', NULL, '0011', 'IT', NULL, 'hod', 1, '2026-12-13 07:30:43', 2, 'hod'),
 (3, 'Yograj Sharma', 'yograj123@gmail.com', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '01', 'CSE', NULL, 'hod', 1, '2026-12-13 09:45:39', 1, 'hod'),
 (4, 'ME HOD', 'hod.me@campustrack.local', '$2y$12$jT/KbNpUd6RhgVhDCIWqQuWB6znygiSuYzJvMol4xJQZsD1ycf.0m', 'faculty', NULL, '03', 'ME', NULL, 'HOD', 1, '2026-12-18 04:00:00', 3, 'hod'),

@@ -224,3 +224,13 @@ function truncate_text(string $text, int $limit = 70): string
     return strlen($text) > $limit ? substr($text, 0, $limit) . "..." : $text;
 }
 
+/**
+ * Validate whether an email matches the authorized RJIT student email format
+ * (e.g., 0902cs241173@rjit.ac.in).
+ */
+function is_valid_student_college_email(string $email): bool
+{
+    $normalized = strtolower(trim($email));
+    return preg_match('/^0902[a-z]{2,6}[0-9]{4,8}@rjit\.ac\.in$/', $normalized) === 1;
+}
+

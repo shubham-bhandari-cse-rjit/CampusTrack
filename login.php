@@ -33,38 +33,45 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["login"])) {
 
             if (password_verify($password, $user["password"])) {
 
-                session_regenerate_id(true);
+                if ($user["role"] === "student" && !is_valid_student_college_email((string) $user["email"])) {
 
-                $_SESSION["user_id"] = $user["id"];
-                $_SESSION["name"] = $user["full_name"];
-                $_SESSION["email"] = $user["email"];
-                $_SESSION["role"] = $user["role"];
-                $_SESSION["faculty_type"] = $user["faculty_type"];
-
-                if ($user["role"] == "student") {
-
-                    header("Location: student/dashboard.php");
-                    exit;
-
-                } elseif ($user["role"] == "faculty" &&
-                          $user["faculty_type"] == "hod") {
-
-                    header("Location: hod/dashboard.php");
-                    exit;
-
-                } elseif ($user["role"] == "faculty") {
-
-                    header("Location: faculty/dashboard.php");
-                    exit;
-
-                } elseif ($user["role"] == "admin") {
-
-                    header("Location: admin/dashboard.php");
-                    exit;
+                    $error = "Students can only log in with an authorized RJIT college email (e.g., 0902cs241173@rjit.ac.in).";
 
                 } else {
 
-                    $error = "Invalid account role!";
+                    session_regenerate_id(true);
+
+                    $_SESSION["user_id"] = $user["id"];
+                    $_SESSION["name"] = $user["full_name"];
+                    $_SESSION["email"] = $user["email"];
+                    $_SESSION["role"] = $user["role"];
+                    $_SESSION["faculty_type"] = $user["faculty_type"];
+
+                    if ($user["role"] == "student") {
+
+                        header("Location: student/dashboard.php");
+                        exit;
+
+                    } elseif ($user["role"] == "faculty" &&
+                              $user["faculty_type"] == "hod") {
+
+                        header("Location: hod/dashboard.php");
+                        exit;
+
+                    } elseif ($user["role"] == "faculty") {
+
+                        header("Location: faculty/dashboard.php");
+                        exit;
+
+                    } elseif ($user["role"] == "admin") {
+
+                        header("Location: admin/dashboard.php");
+                        exit;
+
+                    } else {
+
+                        $error = "Invalid account role!";
+                    }
                 }
 
             } else {
