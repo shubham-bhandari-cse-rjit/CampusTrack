@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusTrack - Campus Complaint Management</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .hero {
+            max-width: 720px;
+            width: 100%;
+            background: #ffffff;
+            padding: 42px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            text-align: center;
+        }
+        h1 {
+            margin: 0 0 12px;
+            color: #172554;
+            font-size: 32px;
+        }
+        p {
+            margin: 0 0 28px;
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block;
+            padding: 13px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+    <main class="hero">
+        <h1>CampusTrack</h1>
+        <p>
+            Submit classroom and campus issues, route them automatically to your branch HOD or department,
+            and track live resolution updates and remarks.
+        </p>
+        <div class="actions">
+            <a class="btn btn-primary" href="login.php">Login</a>
+            <a class="btn btn-secondary" href="register.php">Create Account</a>
+        </div>
+    </main>
+</body>
+</html>

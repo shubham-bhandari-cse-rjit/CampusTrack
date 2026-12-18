@@ -111,9 +111,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$error) {
             $hod->close();
 
             if (!$hod_found || !$assigned_to) {
-                $error = "No HOD assigned to your branch (" . htmlspecialchars($branch_code) . ") yet!";
+                // Fall back to Admin queue if the branch has no assigned HOD yet
+                $admin_stmt = $conn->prepare(
+                    "SELECT id FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1"
+                );
+                $admin_stmt->execute();
+                $admin_stmt->bind_result($admin_id);
+                $assigned_to = $admin_stmt->fetch() ? $admin_id : null;
+                $admin_stmt->close();
+
+                $assigned_label = $branch_code . " Department (Pending HOD Assignment)";
             } else {
-                $assigned_label = htmlspecialchars($branch_code) . " Branch HOD";
+                $assigned_label = $branch_code . " Branch HOD";
             }
         } else {
             // Route non-academic complaints (Administration, Hostel, Mess, IT, Maintenance) to Admin

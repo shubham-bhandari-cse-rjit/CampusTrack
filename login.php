@@ -1,78 +1,84 @@
 
 
 <?php
-session_start();
 require_once "db.php";
+require_once "includes/complaint_helpers.php";
 
+ensure_session_started();
+$csrf_token = get_csrf_token();
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["login"])) {
 
-    $email = trim($_POST["email"]);
-    $password = $_POST["password"];
+    if (!verify_csrf_token($_POST["csrf_token"] ?? null)) {
+        $error = "Invalid request. Please refresh the page and try again.";
+    } else {
+        $email = trim($_POST["email"] ?? "");
+        $password = $_POST["password"] ?? "";
 
-    $sql = "SELECT id, full_name, email, password, role, faculty_type
-            FROM users
-            WHERE email = ?
-            LIMIT 1";
+        $sql = "SELECT id, full_name, email, password, role, faculty_type
+                FROM users
+                WHERE email = ?
+                LIMIT 1";
 
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
 
-    $result = $stmt->get_result();
+        $result = $stmt->get_result();
 
-    if ($result->num_rows == 1) {
+        if ($result->num_rows == 1) {
 
-        $user = $result->fetch_assoc();
+            $user = $result->fetch_assoc();
 
-        if (password_verify($password, $user["password"])) {
+            if (password_verify($password, $user["password"])) {
 
-            session_regenerate_id(true);
+                session_regenerate_id(true);
 
-            $_SESSION["user_id"] = $user["id"];
-            $_SESSION["name"] = $user["full_name"];
-            $_SESSION["email"] = $user["email"];
-            $_SESSION["role"] = $user["role"];
-            $_SESSION["faculty_type"] = $user["faculty_type"];
+                $_SESSION["user_id"] = $user["id"];
+                $_SESSION["name"] = $user["full_name"];
+                $_SESSION["email"] = $user["email"];
+                $_SESSION["role"] = $user["role"];
+                $_SESSION["faculty_type"] = $user["faculty_type"];
 
-            if ($user["role"] == "student") {
+                if ($user["role"] == "student") {
 
-                header("Location: student/dashboard.php");
-                exit;
+                    header("Location: student/dashboard.php");
+                    exit;
 
-            } elseif ($user["role"] == "faculty" &&
-                      $user["faculty_type"] == "hod") {
+                } elseif ($user["role"] == "faculty" &&
+                          $user["faculty_type"] == "hod") {
 
-                header("Location: hod/dashboard.php");
-                exit;
+                    header("Location: hod/dashboard.php");
+                    exit;
 
-            } elseif ($user["role"] == "faculty") {
+                } elseif ($user["role"] == "faculty") {
 
-                header("Location: faculty/dashboard.php");
-                exit;
+                    header("Location: faculty/dashboard.php");
+                    exit;
 
-            } elseif ($user["role"] == "admin") {
+                } elseif ($user["role"] == "admin") {
 
-                header("Location: admin/dashboard.php");
-                exit;
+                    header("Location: admin/dashboard.php");
+                    exit;
+
+                } else {
+
+                    $error = "Invalid account role!";
+                }
 
             } else {
 
-                $error = "Invalid account role!";
+                $error = "Incorrect email or password!";
             }
 
         } else {
 
-            $error = "Incorrect email or password!";
+            $error = "Account not found!";
         }
 
-    } else {
-
-        $error = "Account not found!";
+        $stmt->close();
     }
-
-    $stmt->close();
 }
 ?>
 
@@ -175,6 +181,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["login"])) {
     <?php endif; ?>
 
     <form method="POST" action="">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
 
         <label>College Email</label>
         <input type="email" name="email"

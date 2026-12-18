@@ -1,7 +1,9 @@
 
 <?php
 require_once "db.php";
+require_once "includes/complaint_helpers.php";
 
+$csrf_token = get_csrf_token();
 $message = "";
 $error = "";
 
@@ -14,6 +16,10 @@ $departments = $conn->query(
 );
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    if (!verify_csrf_token($_POST["csrf_token"] ?? null)) {
+        $error = "Invalid request. Please refresh the page and try again.";
+    }
 
     $name = trim($_POST["full_name"] ?? "");
     $email = trim($_POST["email"] ?? "");
@@ -30,49 +36,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $department_id = null;
     $faculty_type = null;
 
-    if ($role == "student") {
+    if (!$error && $role == "student") {
 
         $enrollment = trim($_POST["enrollment_number"] ?? "");
-        $branch_id = (int)($_POST["branch_id"] ?? 0);
+        $branch_id = (int) ($_POST["student_branch_id"] ?? $_POST["branch_id"] ?? 0);
         $semester = $_POST["semester"] ?? "";
-
-        $stmt = $conn->prepare(
-            "SELECT branch_code FROM branches WHERE id = ?"
-        );
-        $stmt->bind_param("i", $branch_id);
-        $stmt->execute();
-        $result = $stmt->get_result();
-
-        if ($row = $result->fetch_assoc()) {
-            $branch = $row["branch_code"];
-        } else {
-            $error = "Select a valid branch!";
-        }
-        $stmt->close();
-
         $faculty_type = null;
 
-    } elseif ($role == "faculty") {
+    } elseif (!$error && $role == "faculty") {
 
         $faculty_id = trim($_POST["faculty_id"] ?? "");
         $designation = trim($_POST["designation"] ?? "");
-        $department_id = (int)($_POST["department_id"] ?? 0);
-        $branch_id = (int)($_POST["branch_id"] ?? 0);
+        $department_id = (int) ($_POST["department_id"] ?? 0);
+        $branch_id = (int) ($_POST["faculty_branch_id"] ?? $_POST["branch_id"] ?? 0);
         $faculty_type = $_POST["faculty_type"] ?? "";
-
-        $stmt = $conn->prepare(
-            "SELECT branch_code FROM branches WHERE id = ?"
-        );
-        $stmt->bind_param("i", $branch_id);
-        $stmt->execute();
-        $result = $stmt->get_result();
-
-        if ($row = $result->fetch_assoc()) {
-            $branch = $row["branch_code"];
-        } else {
-            $error = "Select a valid branch!";
-        }
-        $stmt->close();
 
         if (!in_array($faculty_type, ["faculty", "hod"], true)) {
             $error = "Select Faculty or HOD!";
@@ -93,8 +70,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $check->close();
         }
 
-    } else {
+    } elseif (!$error) {
         $error = "Invalid registration role!";
+    }
+
+    if (!$error && in_array($role, ["student", "faculty"], true)) {
+        $stmt = $conn->prepare(
+            "SELECT branch_code FROM branches WHERE id = ?"
+        );
+        $stmt->bind_param("i", $branch_id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        if ($row = $result->fetch_assoc()) {
+            $branch = $row["branch_code"];
+        } else {
+            $error = "Select a valid branch!";
+        }
+        $stmt->close();
     }
 
     if (!$error && $name == "") {
@@ -144,7 +137,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             );
 
             $stmt->bind_param(
-                "sssssssssiss",
+                "sssssssssiis",
                 $name,
                 $email,
                 $hashed_password,
@@ -283,6 +276,7 @@ button {
 <?php endif; ?>
 
 <form method="POST">
+<input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
 
 <label>Full Name</label>
 <input type="text" name="full_name" required>
@@ -303,7 +297,7 @@ button {
 <input type="text" name="enrollment_number">
 
 <label>Branch</label>
-<select name="branch_id">
+<select name="student_branch_id">
 <option value="">Select Branch</option>
 <?php
 $branches->data_seek(0);
@@ -344,7 +338,7 @@ while ($b = $branches->fetch_assoc()):
 placeholder="Assistant Professor / HOD">
 
 <label>Branch</label>
-<select name="branch_id">
+<select name="faculty_branch_id">
 <option value="">Select Branch</option>
 <?php
 $branches->data_seek(0);
@@ -390,20 +384,31 @@ const role = document.getElementById("role");
 const studentFields = document.getElementById("studentFields");
 const facultyFields = document.getElementById("facultyFields");
 
+function setContainerDisabled(container, disabled) {
+    container.querySelectorAll("input, select, textarea").forEach((el) => {
+        el.disabled = disabled;
+    });
+}
+
 function updateFields() {
     studentFields.classList.add("hidden");
     facultyFields.classList.add("hidden");
+    setContainerDisabled(studentFields, true);
+    setContainerDisabled(facultyFields, true);
 
     if (role.value === "student") {
         studentFields.classList.remove("hidden");
+        setContainerDisabled(studentFields, false);
     }
 
     if (role.value === "faculty") {
         facultyFields.classList.remove("hidden");
+        setContainerDisabled(facultyFields, false);
     }
 }
 
 role.addEventListener("change", updateFields);
+updateFields();
 </script>
 
 </body>
