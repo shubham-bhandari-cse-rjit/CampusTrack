@@ -1,30 +1,35 @@
 # CampusTrack 🏫
 
-**CampusTrack** is a web-based campus complaint management and automated branch-routing system built using **Core PHP**, **MySQL**, **HTML5**, and **CSS3**. It allows students to report classroom and campus issues and automatically assigns those complaints to the respective **Head of Department (HOD)** based on the student's academic branch.
+**CampusTrack** is a web-based campus complaint management and automated branch-routing system built using **Core PHP**, **MySQL**, **HTML5**, and **CSS3**. It allows students to report classroom and campus issues, automatically routes academic issues to their branch **Head of Department (HOD)** (and campus/office issues to the **Admin** queue), and tracks live status updates (`Pending`, `Seen`, `Completed`) along with HOD remarks.
 
 ---
 
 ## ✨ Key Features
 
 - **Role-Based Authentication & Routing:**
-  - Separate registration and login workflows for **Students**, **Faculty**, **HODs**, and **Admins**.
-  - Automatic dashboard redirection based on user role and faculty designation (`student/dashboard.php`, `hod/dashboard.php`, etc.).
-- **Multi-Branch & HOD Mapping:**
-  - Supports 9 engineering branches mapped via `branches` and `branch_hods` relational tables.
-- **Automated Complaint Assignment:**
-  - When a student submits a classroom complaint, the system automatically identifies the student's branch and assigns the complaint directly to that branch's HOD.
-- **Evidence Upload & Validation:**
-  - Supports optional image attachments (`JPG`, `PNG`, `WEBP` up to 5 MB) with server-side MIME-type verification.
-- **Security Best Practices:**
-  - Password hashing (`password_hash` / `password_verify`), session regeneration (`session_regenerate_id`), CSRF token validation, XSS output escaping (`htmlspecialchars`), and SQL injection prevention via **MySQLi Prepared Statements**.
+  - Separate workflows and dashboards for **Students** (`student/dashboard.php`), **HODs** (`hod/dashboard.php`), **Faculty** (`faculty/dashboard.php`), and **Admins** (`admin/dashboard.php`), plus a landing page (`index.html`).
+  - Proper session destruction and cookie cleanup on logout (`logout.php`).
+- **Authorized RJIT Student Email Enforcement:**
+  - Students can register and log in only with an authorized college email matching `0902<branch><digits>@rjit.ac.in` (for example, `0902cs241173@rjit.ac.in`).
+- **Multi-Branch & Automated Complaint Routing:**
+  - Supports 9 engineering branches (`CSE`, `IT`, `ME`, `ECE`, `EE`, `MCA`, `AU`, `AIML`, `DS`) mapped via `branches` and `branch_hods`.
+  - **Academic / Classroom** complaints automatically route to the student's branch HOD (with fallback to the Admin queue if a branch has no assigned HOD).
+  - **Administration, Hostel, Mess, IT / Network, and Maintenance** complaints route to the Admin/department queue.
+- **HOD Complaint Detail View & Remarks History:**
+  - Each complaint on `hod/dashboard.php` links to `hod/complaint_details.php`, where the HOD can inspect full complaint details, student details, and uploaded evidence, post timestamped remarks (`complaint_remarks`), and update the status to **Pending**, **Seen**, or **Completed**.
+- **Live Status & Remark Tracking for Students:**
+  - `student/dashboard.php` and `student/my_complaints.php` display summary counters, status filter tabs, a 3-step progress tracker (`Pending → Seen → Completed`), an explicit indicator showing whether the HOD has seen the complaint, and full HOD remark history.
+- **Evidence Upload & Security Best Practices:**
+  - Optional image attachments (`JPG`, `PNG`, `WEBP` up to 5 MB) with server-side MIME verification and `realpath` traversal checks.
+  - Password hashing (`password_hash` / `password_verify`), session regeneration (`session_regenerate_id`), CSRF tokens across auth and action forms, XSS escaping (`htmlspecialchars`), prepared statements, and `try/catch` database error handling.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** HTML5, CSS3 (Flexbox, Responsive Cards & Sidebar Layout)
-- **Backend:** Core PHP
-- **Database:** MySQL (via Object-Oriented MySQLi)
+- **Frontend:** HTML5, CSS3 (Flexbox, CSS Grid, Responsive Cards & Sidebar Layout)
+- **Backend:** Core PHP (PHP 8+ compatible)
+- **Database:** MySQL / MariaDB (Object-Oriented MySQLi with strict exception handling)
 - **Local Server & Tools:** XAMPP (Apache, phpMyAdmin), VS Code, Git & GitHub
 
 ---
@@ -34,17 +39,43 @@
 ```text
 CampusTrack/
 │
-├── student/
-│   ├── dashboard.css          # Styling for student dashboard
-│   ├── dashboard.php          # Student home dashboard
-│   └── submit_complaint.php   # Complaint form & automated HOD routing logic
+├── admin/
+│   └── dashboard.php              # Admin dashboard for campus/department complaints & remarks
+│
+├── faculty/
+│   └── dashboard.php              # Faculty dashboard for assigned complaints
 │
 ├── hod/
-│   └── dashboard.php          # HOD dashboard displaying branch-assigned complaints
+│   ├── complaint_details.php      # Detailed complaint view, remarks history & status updates
+│   ├── complaint_helpers.php      # HOD auth and status update helpers
+│   ├── dashboard.php              # HOD dashboard with summary stats & complaint links
+│   └── style.css                  # Shared styling for HOD, Faculty & Admin dashboards
 │
-├── campustrack.sql            # Complete MySQL database dump (schema + sample data)
-├── db.php                     # MySQLi database connection file
-├── login.php                  # Multi-role login & session routing
-├── logout.php                 # Session destruction & logout
-├── register.php               # Student, Faculty & HOD registration
-└── README.md                  # Project documentation
+├── includes/
+│   └── complaint_helpers.php      # Shared CSRF, schema, status, email, date & upload helpers
+│
+├── student/
+│   ├── dashboard.css              # Styling for student dashboard, tracker & complaints table
+│   ├── dashboard.php              # Student dashboard with live status & latest HOD remarks
+│   ├── my_complaints.php          # Filterable student complaints list & 3-step detail tracker
+│   ├── student_helpers.php        # Student auth & complaint query helpers
+│   └── submit_complaint.php       # Complaint form & automated branch/department routing
+│
+├── campustrack.sql                # Complete MySQL schema (CREATE DATABASE/USE + seed data)
+├── db.php                         # MySQLi connection with exception handling
+├── index.html                     # Public landing page linking to Login & Registration
+├── login.php                      # Multi-role login, CSRF check & student email validation
+├── logout.php                     # Session & cookie cleanup, redirect to login
+├── register.php                   # Student (RJIT email enforced), Faculty & HOD registration
+└── README.md                      # Project documentation
+```
+
+---
+
+## 🚀 Local Setup (XAMPP)
+
+1. Place the `CampusTrack` folder inside your XAMPP `htdocs/` directory.
+2. Start **Apache** and **MySQL** from the XAMPP Control Panel.
+3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`) and import `campustrack.sql` (it includes `CREATE DATABASE IF NOT EXISTS campustrack` and `USE campustrack;`).
+4. Verify database credentials in `db.php` (defaults to `localhost`, user `root`, empty password, database `campustrack`).
+5. Open `http://localhost/CampusTrack/` in your browser.
