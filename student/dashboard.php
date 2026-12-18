@@ -146,7 +146,7 @@ $counts = summarize_student_complaint_counts($complaints);
                                     <span class="seen-note">No remarks yet</span>
                                 <?php } ?>
                             </td>
-                            <td><?php echo date("d M Y, h:i A", strtotime($row["created_at"])); ?></td>
+                            <td><?php echo htmlspecialchars(format_display_datetime($row["created_at"] ?? null)); ?></td>
                             <td>
                                 <a class="btn-secondary" href="<?php echo htmlspecialchars($detail_url); ?>">View</a>
                             </td>

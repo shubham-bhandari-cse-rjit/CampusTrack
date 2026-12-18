@@ -137,7 +137,7 @@ if ($is_detail_view) {
                         </div>
                         <div class="meta-item">
                             <div class="meta-label">Submitted On</div>
-                            <div class="meta-value"><?php echo date("d M Y, h:i A", strtotime($complaint["created_at"])); ?></div>
+                            <div class="meta-value"><?php echo htmlspecialchars(format_display_datetime($complaint["created_at"] ?? null)); ?></div>
                         </div>
                     </div>
 
@@ -178,7 +178,7 @@ if ($is_detail_view) {
                                                     <?php echo htmlspecialchars($snapshot); ?>
                                                 </span>
                                             <?php } ?>
-                                            <span><?php echo date("d M Y, h:i A", strtotime($remark_item["created_at"])); ?></span>
+                                            <span><?php echo htmlspecialchars(format_display_datetime($remark_item["created_at"] ?? null)); ?></span>
                                         </div>
                                     </div>
                                     <div class="remark-body">
@@ -268,7 +268,7 @@ if ($is_detail_view) {
                                         <span class="seen-note">No remarks yet</span>
                                     <?php } ?>
                                 </td>
-                                <td><?php echo date("d M Y, h:i A", strtotime($row["created_at"])); ?></td>
+                                <td><?php echo htmlspecialchars(format_display_datetime($row["created_at"] ?? null)); ?></td>
                                 <td>
                                     <a class="btn-secondary" href="<?php echo htmlspecialchars($detail_url); ?>">View</a>
                                 </td>

@@ -103,8 +103,8 @@ CREATE TABLE `complaints` (
 --
 
 INSERT INTO `complaints` (`id`, `student_id`, `title`, `category`, `description`, `location`, `photo`, `department_id`, `assigned_to`, `status`, `created_at`) VALUES
-(1, 1, 'fan', 'Classroom', 'not work', '101', NULL, 1, 3, 'Pending', '2026-12-13 15:30:02'),
-(2, 1, 'smart bord classroom', 'Classroom', 'problem', 'sl12', NULL, 1, 3, 'Pending', '2026-12-14 10:58:36');
+(1, 1, 'fan', 'Academic / Classroom', 'not work', '101', NULL, 1, 3, 'Pending', '2026-12-13 15:30:02'),
+(2, 1, 'smart bord classroom', 'Academic / Classroom', 'problem', 'sl12', NULL, 1, 3, 'Pending', '2026-12-14 10:58:36');
 
 -- --------------------------------------------------------
 

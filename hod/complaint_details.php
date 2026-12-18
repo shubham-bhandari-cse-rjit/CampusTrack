@@ -191,7 +191,7 @@ $remarks = $complaint !== null ? fetch_complaint_remarks($conn, $complaint_id) :
                         </div>
                         <div class="meta-item">
                             <div class="meta-label">Submitted On</div>
-                            <div class="meta-value"><?php echo date("d M Y, h:i A", strtotime($complaint["created_at"])); ?></div>
+                            <div class="meta-value"><?php echo htmlspecialchars(format_display_datetime($complaint["created_at"] ?? null)); ?></div>
                         </div>
                     </div>
 
@@ -230,7 +230,7 @@ $remarks = $complaint !== null ? fetch_complaint_remarks($conn, $complaint_id) :
                                                     <?php echo htmlspecialchars($snapshot); ?>
                                                 </span>
                                             <?php } ?>
-                                            <span><?php echo date("d M Y, h:i A", strtotime($remark_item["created_at"])); ?></span>
+                                            <span><?php echo htmlspecialchars(format_display_datetime($remark_item["created_at"] ?? null)); ?></span>
                                         </div>
                                     </div>
                                     <div class="remark-body">

@@ -1,4 +1,3 @@
-
 <?php
 
 $host = "localhost";
@@ -6,17 +5,13 @@ $username = "root";
 $password = "";
 $database = "campustrack";
 
-// Create database connection
-$conn = new mysqli($host, $username, $password, $database);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// Check connection
-if ($conn->connect_error) {
-    die("Database Connection Failed: " . $conn->connect_error);
+try {
+    $conn = new mysqli($host, $username, $password, $database);
+    $conn->set_charset("utf8mb4");
+} catch (mysqli_sql_exception $e) {
+    error_log("CampusTrack DB connection error: " . $e->getMessage());
+    http_response_code(500);
+    die("Database connection failed. Please try again later.");
 }
-
-// Set character encoding
-$conn->set_charset("utf8mb4");
-
-
-
-?>

@@ -16,30 +16,34 @@ $faculty_id = (int) $_SESSION["user_id"];
 $csrf_token = get_csrf_token();
 ensure_complaint_schema($conn);
 
-$message = "";
-$message_type = "";
+$message = $_SESSION["faculty_dash_message"] ?? "";
+$message_type = $_SESSION["faculty_dash_type"] ?? "";
+unset($_SESSION["faculty_dash_message"], $_SESSION["faculty_dash_type"]);
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_status"])) {
     $complaint_id = (int) ($_POST["complaint_id"] ?? 0);
     $new_status = trim((string) ($_POST["status"] ?? ""));
 
     if (!verify_csrf_token($_POST["csrf_token"] ?? null)) {
-        $message = "Invalid security token. Please refresh and try again.";
-        $message_type = "error";
+        $_SESSION["faculty_dash_message"] = "Invalid security token. Please refresh and try again.";
+        $_SESSION["faculty_dash_type"] = "error";
     } elseif ($complaint_id > 0 && in_array($new_status, allowed_hod_statuses(), true)) {
         $stmt = $conn->prepare("UPDATE complaints SET status = ? WHERE id = ? AND assigned_to = ?");
         if ($stmt && $stmt->bind_param("sii", $new_status, $complaint_id, $faculty_id) && $stmt->execute()) {
-            $message = "Complaint #$complaint_id status updated to $new_status.";
-            $message_type = "success";
+            $_SESSION["faculty_dash_message"] = "Complaint #$complaint_id status updated to $new_status.";
+            $_SESSION["faculty_dash_type"] = "success";
             $stmt->close();
         } else {
-            $message = "Failed to update complaint status.";
-            $message_type = "error";
+            $_SESSION["faculty_dash_message"] = "Failed to update complaint status.";
+            $_SESSION["faculty_dash_type"] = "error";
         }
     } else {
-        $message = "Invalid complaint or status selected.";
-        $message_type = "error";
+        $_SESSION["faculty_dash_message"] = "Invalid complaint or status selected.";
+        $_SESSION["faculty_dash_type"] = "error";
     }
+
+    header("Location: dashboard.php");
+    exit();
 }
 
 $sql = "SELECT
@@ -158,7 +162,7 @@ $counts = summarize_complaint_counts($complaints);
                                 <button type="submit" name="update_status">Update</button>
                             </form>
                         </td>
-                        <td><?php echo !empty($row["created_at"]) ? date("d M Y, h:i A", strtotime((string) $row["created_at"])) : "N/A"; ?></td>
+                        <td><?php echo htmlspecialchars(format_display_datetime($row["created_at"] ?? null)); ?></td>
                     </tr>
                 <?php } ?>
             </table>

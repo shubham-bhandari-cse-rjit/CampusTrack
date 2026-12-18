@@ -12,8 +12,9 @@ $admin_id = (int) $_SESSION["user_id"];
 $csrf_token = get_csrf_token();
 ensure_complaint_schema($conn);
 
-$message = "";
-$message_type = "";
+$message = $_SESSION["admin_dash_message"] ?? "";
+$message_type = $_SESSION["admin_dash_type"] ?? "";
+unset($_SESSION["admin_dash_message"], $_SESSION["admin_dash_type"]);
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_complaint"])) {
     $complaint_id = (int) ($_POST["complaint_id"] ?? 0);
@@ -21,8 +22,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_complaint"])) 
     $remark_text = trim((string) ($_POST["remark"] ?? ""));
 
     if (!verify_csrf_token($_POST["csrf_token"] ?? null)) {
-        $message = "Invalid security token. Please refresh and try again.";
-        $message_type = "error";
+        $_SESSION["admin_dash_message"] = "Invalid security token. Please refresh and try again.";
+        $_SESSION["admin_dash_type"] = "error";
     } elseif ($complaint_id > 0 && in_array($new_status, allowed_hod_statuses(), true)) {
         $conn->begin_transaction();
         try {
@@ -52,17 +53,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_complaint"])) 
             }
 
             $conn->commit();
-            $message = "Complaint #$complaint_id updated to $new_status" . ($remark_text !== "" ? " with remark." : ".");
-            $message_type = "success";
+            $_SESSION["admin_dash_message"] = "Complaint #$complaint_id updated to $new_status" . ($remark_text !== "" ? " with remark." : ".");
+            $_SESSION["admin_dash_type"] = "success";
         } catch (Throwable $e) {
             $conn->rollback();
-            $message = "Failed to update complaint.";
-            $message_type = "error";
+            $_SESSION["admin_dash_message"] = "Failed to update complaint.";
+            $_SESSION["admin_dash_type"] = "error";
         }
     } else {
-        $message = "Invalid complaint or status selected.";
-        $message_type = "error";
+        $_SESSION["admin_dash_message"] = "Invalid complaint or status selected.";
+        $_SESSION["admin_dash_type"] = "error";
     }
+
+    header("Location: dashboard.php");
+    exit();
 }
 
 $sql = "SELECT
@@ -183,7 +187,7 @@ $counts = summarize_complaint_counts($complaints);
                                 <button type="submit" name="update_complaint">Save</button>
                             </form>
                         </td>
-                        <td><?php echo !empty($row["created_at"]) ? date("d M Y, h:i A", strtotime((string) $row["created_at"])) : "N/A"; ?></td>
+                        <td><?php echo htmlspecialchars(format_display_datetime($row["created_at"] ?? null)); ?></td>
                     </tr>
                 <?php } ?>
             </table>

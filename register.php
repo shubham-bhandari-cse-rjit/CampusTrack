@@ -111,8 +111,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     if (!$error && $role == "student" &&
-        ($enrollment == "" || !$semester)) {
-        $error = "Fill all student details!";
+        ($enrollment == "" || !in_array((string) $semester, ["1", "2", "3", "4", "5", "6", "7", "8"], true))) {
+        $error = "Fill all student details with a valid semester (1-8)!";
     }
 
     if (!$error && $role == "faculty" &&

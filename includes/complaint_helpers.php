@@ -234,3 +234,17 @@ function is_valid_student_college_email(string $email): bool
     return preg_match('/^0902[a-z]{2,6}[0-9]{4,8}@rjit\.ac\.in$/', $normalized) === 1;
 }
 
+/**
+ * Format a nullable database timestamp safely for display (avoids PHP 8.1+ strtotime(null) deprecation).
+ */
+function format_display_datetime(?string $datetime): string
+{
+    $value = trim((string) $datetime);
+    if ($value === "") {
+        return "N/A";
+    }
+
+    $timestamp = strtotime($value);
+    return $timestamp !== false ? date("d M Y, h:i A", $timestamp) : "N/A";
+}
+

@@ -7,8 +7,9 @@ $hod_id = require_hod_auth();
 $csrf_token = get_csrf_token();
 ensure_hod_complaint_schema($conn);
 
-$message = "";
-$message_type = "";
+$message = $_SESSION["hod_dash_message"] ?? "";
+$message_type = $_SESSION["hod_dash_type"] ?? "";
+unset($_SESSION["hod_dash_message"], $_SESSION["hod_dash_type"]);
 
 // Handle quick status update request
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_status"])) {
@@ -16,20 +17,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_status"])) {
     $new_status = trim((string) ($_POST["status"] ?? ""));
 
     if (!verify_csrf_token($_POST["csrf_token"] ?? null)) {
-        $message = "Invalid security token. Please refresh and try again.";
-        $message_type = "error";
+        $_SESSION["hod_dash_message"] = "Invalid security token. Please refresh and try again.";
+        $_SESSION["hod_dash_type"] = "error";
     } elseif ($complaint_id > 0 && in_array($new_status, allowed_hod_statuses(), true)) {
         if (update_hod_complaint_status($conn, $complaint_id, $hod_id, $new_status)) {
-            $message = "Complaint #$complaint_id status updated to $new_status.";
-            $message_type = "success";
+            $_SESSION["hod_dash_message"] = "Complaint #$complaint_id status updated to $new_status.";
+            $_SESSION["hod_dash_type"] = "success";
         } else {
-            $message = "Failed to update complaint status.";
-            $message_type = "error";
+            $_SESSION["hod_dash_message"] = "Failed to update complaint status.";
+            $_SESSION["hod_dash_type"] = "error";
         }
     } else {
-        $message = "Invalid complaint or status selected.";
-        $message_type = "error";
+        $_SESSION["hod_dash_message"] = "Invalid complaint or status selected.";
+        $_SESSION["hod_dash_type"] = "error";
     }
+
+    header("Location: dashboard.php");
+    exit();
 }
 
 // HOD ko assigned complaints
@@ -168,7 +172,7 @@ $counts = summarize_complaint_counts($complaints);
                                 <button type="submit" name="update_status">Update</button>
                             </form>
                         </td>
-                        <td><?php echo date("d M Y, h:i A", strtotime($row["created_at"])); ?></td>
+                        <td><?php echo htmlspecialchars(format_display_datetime($row["created_at"] ?? null)); ?></td>
                         <td>
                             <a class="btn btn-secondary" href="<?php echo htmlspecialchars($detail_url); ?>">Open</a>
                         </td>
@@ -176,7 +180,7 @@ $counts = summarize_complaint_counts($complaints);
                 <?php } ?>
             </table>
         <?php } else { ?>
-            <p class="empty">Abhi koi complaint assign nahi hui hai.</p>
+            <p class="empty">No complaints have been assigned to you yet.</p>
         <?php } ?>
 
     </div>
