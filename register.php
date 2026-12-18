@@ -2,8 +2,10 @@
 <?php
 require_once "db.php";
 require_once "includes/complaint_helpers.php";
+require_once "includes/otp_helpers.php";
 
 $csrf_token = get_csrf_token();
+ensure_otp_schema($conn);
 $message = "";
 $error = "";
 
@@ -140,8 +142,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 (full_name, email, password, role,
                 enrollment_number, faculty_id, branch,
                 semester, designation, department_id,
-                branch_id, faculty_type)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                branch_id, faculty_type, is_verified)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)"
             );
 
             $stmt->bind_param(
@@ -179,7 +181,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             $conn->commit();
 
-            $message = "Registration successful! You can now login.";
+            $_SESSION["pending_verify_user_id"] = $newUserId;
+            $_SESSION["pending_verify_email"] = $email;
+
+            if (generate_and_send_user_otp($conn, $newUserId, $email, $name, $otp_error, false)) {
+                $_SESSION["otp_flash_message"] = "Account created! Enter the 6-digit OTP sent to $email to verify your account.";
+            } else {
+                $_SESSION["otp_flash_error"] = "Account created, but the OTP email could not be sent: " . ($otp_error ?: "SMTP error.");
+            }
+
+            header("Location: verify_otp.php");
+            exit();
 
         } catch (mysqli_sql_exception $e) {
 

@@ -3,9 +3,13 @@
 <?php
 require_once "db.php";
 require_once "includes/complaint_helpers.php";
+require_once "includes/otp_helpers.php";
 
 ensure_session_started();
+ensure_otp_schema($conn);
 $csrf_token = get_csrf_token();
+$success = $_SESSION["login_flash_success"] ?? "";
+unset($_SESSION["login_flash_success"]);
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["login"])) {
@@ -16,79 +20,99 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["login"])) {
         $email = trim($_POST["email"] ?? "");
         $password = $_POST["password"] ?? "";
 
-        $sql = "SELECT id, full_name, email, password, role, faculty_type
-                FROM users
-                WHERE email = ?
-                LIMIT 1";
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = "Enter a valid college email address!";
+        } else {
+            $sql = "SELECT id, full_name, email, password, role, faculty_type, is_verified
+                    FROM users
+                    WHERE email = ?
+                    LIMIT 1";
 
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("s", $email);
-        $stmt->execute();
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("s", $email);
+            $stmt->execute();
 
-        $result = $stmt->get_result();
+            $result = $stmt->get_result();
 
-        if ($result->num_rows == 1) {
+            if ($result->num_rows == 1) {
 
-            $user = $result->fetch_assoc();
+                $user = $result->fetch_assoc();
 
-            if (password_verify($password, $user["password"])) {
+                if (password_verify($password, $user["password"])) {
 
-                if ($user["role"] === "student" && !is_valid_student_college_email((string) $user["email"])) {
+                    if ($user["role"] === "student" && !is_valid_student_college_email((string) $user["email"])) {
 
-                    $error = "Students can only log in with an authorized RJIT college email (e.g., 0902cs241173@rjit.ac.in).";
+                        $error = "Students can only log in with an authorized RJIT college email (e.g., 0902cs241173@rjit.ac.in).";
 
-                } elseif ($user["role"] === "faculty" && !is_valid_faculty_college_email((string) $user["email"])) {
+                    } elseif ($user["role"] === "faculty" && !is_valid_faculty_college_email((string) $user["email"])) {
 
-                    $error = "Faculty/HOD can only log in with an authorized RJIT name email (e.g., name@rjit.ac.in).";
+                        $error = "Faculty/HOD can only log in with an authorized RJIT name email (e.g., name@rjit.ac.in).";
 
-                } else {
+                    } elseif ((int) ($user["is_verified"] ?? 0) !== 1) {
 
-                    session_regenerate_id(true);
+                        $user_id = (int) $user["id"];
+                        $_SESSION["pending_verify_user_id"] = $user_id;
+                        $_SESSION["pending_verify_email"] = (string) $user["email"];
 
-                    $_SESSION["user_id"] = $user["id"];
-                    $_SESSION["name"] = $user["full_name"];
-                    $_SESSION["email"] = $user["email"];
-                    $_SESSION["role"] = $user["role"];
-                    $_SESSION["faculty_type"] = $user["faculty_type"];
+                        if (generate_and_send_user_otp($conn, $user_id, (string) $user["email"], (string) $user["full_name"], $otp_error, true)) {
+                            $_SESSION["otp_flash_message"] = "Please verify your email first. A 6-digit OTP was sent to " . $user["email"] . ".";
+                        } else {
+                            $_SESSION["otp_flash_error"] = "Your email is not verified yet. " . ($otp_error ?: "Please request a new OTP.");
+                        }
 
-                    if ($user["role"] == "student") {
-
-                        header("Location: student/dashboard.php");
-                        exit;
-
-                    } elseif ($user["role"] == "faculty" &&
-                              $user["faculty_type"] == "hod") {
-
-                        header("Location: hod/dashboard.php");
-                        exit;
-
-                    } elseif ($user["role"] == "faculty") {
-
-                        header("Location: faculty/dashboard.php");
-                        exit;
-
-                    } elseif ($user["role"] == "admin") {
-
-                        header("Location: admin/dashboard.php");
-                        exit;
+                        $stmt->close();
+                        header("Location: verify_otp.php");
+                        exit();
 
                     } else {
 
-                        $error = "Invalid account role!";
+                        session_regenerate_id(true);
+
+                        $_SESSION["user_id"] = $user["id"];
+                        $_SESSION["name"] = $user["full_name"];
+                        $_SESSION["email"] = $user["email"];
+                        $_SESSION["role"] = $user["role"];
+                        $_SESSION["faculty_type"] = $user["faculty_type"];
+
+                        if ($user["role"] == "student") {
+
+                            header("Location: student/dashboard.php");
+                            exit;
+
+                        } elseif ($user["role"] == "faculty" &&
+                                  $user["faculty_type"] == "hod") {
+
+                            header("Location: hod/dashboard.php");
+                            exit;
+
+                        } elseif ($user["role"] == "faculty") {
+
+                            header("Location: faculty/dashboard.php");
+                            exit;
+
+                        } elseif ($user["role"] == "admin") {
+
+                            header("Location: admin/dashboard.php");
+                            exit;
+
+                        } else {
+
+                            $error = "Invalid account role!";
+                        }
                     }
+
+                } else {
+
+                    $error = "Incorrect email or password!";
                 }
 
             } else {
 
-                $error = "Incorrect email or password!";
+                $error = "Account not found!";
             }
 
-        } else {
-
-            $error = "Account not found!";
+            $stmt->close();
         }
-
-        $stmt->close();
     }
 }
 ?>
@@ -166,6 +190,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["login"])) {
             background: #fee2e2;
             padding: 10px;
             border-radius: 5px;
+            margin-bottom: 12px;
+        }
+
+        .success {
+            color: #166534;
+            background: #dcfce7;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 12px;
         }
 
         a {
@@ -184,6 +217,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["login"])) {
     <h2>Welcome Back!</h2>
 
     <p>Login to track and manage campus issues</p>
+
+    <?php if ($success != ""): ?>
+        <div class="success">
+            <?php echo htmlspecialchars($success); ?>
+        </div>
+    <?php endif; ?>
 
     <?php if ($error != ""): ?>
         <div class="error">
