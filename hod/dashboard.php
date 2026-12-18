@@ -1,40 +1,31 @@
 <?php
-session_start();
 require_once "../db.php";
+require_once "complaint_helpers.php";
 
 // Sirf HOD ko access milega
-if (
-    !isset($_SESSION["user_id"]) ||
-    ($_SESSION["role"] ?? "") !== "faculty" ||
-    ($_SESSION["faculty_type"] ?? "") !== "hod"
-) {
-    header("Location: ../login.php");
-    exit();
-}
+$hod_id = require_hod_auth();
+$csrf_token = get_csrf_token();
+ensure_hod_complaint_schema($conn);
 
-$hod_id = $_SESSION["user_id"];
 $message = "";
 $message_type = "";
 
-// Handle status update request
+// Handle quick status update request
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_status"])) {
     $complaint_id = (int) ($_POST["complaint_id"] ?? 0);
-    $new_status = trim($_POST["status"] ?? "");
-    $allowed_statuses = ["Pending", "In Progress", "Resolved"];
+    $new_status = trim((string) ($_POST["status"] ?? ""));
 
-    if ($complaint_id > 0 && in_array($new_status, $allowed_statuses, true)) {
-        $update_sql = "UPDATE complaints SET status = ? WHERE id = ? AND assigned_to = ?";
-        $update_stmt = $conn->prepare($update_sql);
-        $update_stmt->bind_param("sii", $new_status, $complaint_id, $hod_id);
-
-        if ($update_stmt->execute() && $update_stmt->affected_rows >= 0) {
+    if (!verify_csrf_token($_POST["csrf_token"] ?? null)) {
+        $message = "Invalid security token. Please refresh and try again.";
+        $message_type = "error";
+    } elseif ($complaint_id > 0 && in_array($new_status, allowed_hod_statuses(), true)) {
+        if (update_hod_complaint_status($conn, $complaint_id, $hod_id, $new_status)) {
             $message = "Complaint #$complaint_id status updated to $new_status.";
             $message_type = "success";
         } else {
             $message = "Failed to update complaint status.";
             $message_type = "error";
         }
-        $update_stmt->close();
     } else {
         $message = "Invalid complaint or status selected.";
         $message_type = "error";
@@ -42,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_status"])) {
 }
 
 // HOD ko assigned complaints
-$sql = "SELECT 
+$sql = "SELECT
             c.id,
             c.title,
             c.category,
@@ -50,161 +41,78 @@ $sql = "SELECT
             c.location,
             COALESCE(NULLIF(c.status, ''), 'Pending') AS status,
             c.created_at,
-            u.full_name AS student_name
+            u.full_name AS student_name,
+            COUNT(cr.id) AS remark_count
         FROM complaints c
         JOIN users u ON c.student_id = u.id
+        LEFT JOIN complaint_remarks cr ON cr.complaint_id = c.id
         WHERE c.assigned_to = ?
+        GROUP BY c.id, c.title, c.category, c.description, c.location, c.status, c.created_at, u.full_name
         ORDER BY c.created_at DESC";
 
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $hod_id);
 $stmt->execute();
 $result = $stmt->get_result();
-?>
 
+$complaints = [];
+while ($row = $result->fetch_assoc()) {
+    $complaints[] = $row;
+}
+$stmt->close();
+$counts = summarize_complaint_counts($complaints);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HOD Dashboard - CampusTrack</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f4f6;
-            margin: 0;
-            padding: 25px;
-        }
-        .container {
-            max-width: 1150px;
-            margin: auto;
-        }
-        .header {
-            background: #243b64;
-            color: white;
-            padding: 22px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .header h2 {
-            margin: 0;
-        }
-        .logout {
-            color: white;
-            background: #dc3545;
-            padding: 10px 15px;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-        .card {
-            background: white;
-            margin-top: 22px;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px #00000012;
-            overflow-x: auto;
-        }
-        .alert {
-            padding: 12px 15px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            font-size: 14px;
-        }
-        .alert-success {
-            background: #d1fae5;
-            color: #065f46;
-            border: 1px solid #a7f3d0;
-        }
-        .alert-error {
-            background: #fee2e2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-            font-size: 14px;
-        }
-        th {
-            background: #e9eef7;
-        }
-        /* Status Badges */
-        .badge {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .badge-pending {
-            background: #fef3c7;
-            color: #92400e;
-        }
-        .badge-in-progress {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-        .badge-resolved {
-            background: #d1fae5;
-            color: #065f46;
-        }
-        /* Action Form */
-        .status-form {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-        .status-form select {
-            padding: 6px 8px;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            font-size: 13px;
-        }
-        .status-form button {
-            background: #243b64;
-            color: white;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 13px;
-        }
-        .status-form button:hover {
-            background: #1b2d4d;
-        }
-        .empty {
-            color: #666;
-            padding: 20px 0;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div class="container">
 
     <div class="header">
-        <h2>HOD Dashboard</h2>
-        <a class="logout" href="../logout.php">Logout</a>
+        <div>
+            <h2>HOD Dashboard</h2>
+            <p class="header-subtitle">Welcome, <?php echo htmlspecialchars($_SESSION["name"] ?? "HOD"); ?></p>
+        </div>
+        <div class="header-actions">
+            <a class="logout" href="../logout.php">Logout</a>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Assigned</div>
+            <div class="stat-value"><?php echo $counts["total"]; ?></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value"><?php echo $counts["pending"]; ?></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Seen</div>
+            <div class="stat-value"><?php echo $counts["seen"]; ?></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value"><?php echo $counts["completed"]; ?></div>
+        </div>
     </div>
 
     <div class="card">
         <h3>Assigned Complaints</h3>
 
         <?php if ($message !== "") { ?>
-            <div class="alert alert-<?php echo $message_type; ?>">
+            <div class="alert alert-<?php echo $message_type === "success" ? "success" : "error"; ?>">
                 <?php echo htmlspecialchars($message); ?>
             </div>
         <?php } ?>
 
-        <?php if ($result->num_rows > 0) { ?>
+        <?php if (count($complaints) > 0) { ?>
             <table>
                 <tr>
                     <th>ID</th>
@@ -213,22 +121,27 @@ $result = $stmt->get_result();
                     <th>Category</th>
                     <th>Location</th>
                     <th>Status</th>
+                    <th>Remarks</th>
                     <th>Update Status</th>
                     <th>Date</th>
+                    <th>Details</th>
                 </tr>
 
-                <?php while ($row = $result->fetch_assoc()) {
-                    $status = $row["status"] ?: "Pending";
-                    $badge_class = match (strtolower($status)) {
-                        "in progress" => "badge-in-progress",
-                        "resolved"    => "badge-resolved",
-                        default       => "badge-pending",
-                    };
+                <?php foreach ($complaints as $row) {
+                    $complaint_id = (int) $row["id"];
+                    $status = normalize_hod_status($row["status"] ?? "");
+                    $badge_class = status_badge_class($status);
+                    $remark_count = (int) $row["remark_count"];
+                    $detail_url = "complaint_details.php?id=" . $complaint_id;
                 ?>
                     <tr>
-                        <td><?php echo htmlspecialchars($row["id"]); ?></td>
+                        <td>#<?php echo $complaint_id; ?></td>
                         <td><?php echo htmlspecialchars($row["student_name"]); ?></td>
-                        <td><?php echo htmlspecialchars($row["title"]); ?></td>
+                        <td>
+                            <a class="complaint-link" href="<?php echo htmlspecialchars($detail_url); ?>">
+                                <?php echo htmlspecialchars($row["title"]); ?>
+                            </a>
+                        </td>
                         <td><?php echo htmlspecialchars($row["category"]); ?></td>
                         <td><?php echo htmlspecialchars($row["location"]); ?></td>
                         <td>
@@ -237,17 +150,28 @@ $result = $stmt->get_result();
                             </span>
                         </td>
                         <td>
+                            <span class="remark-count">
+                                <?php echo $remark_count . ($remark_count === 1 ? " remark" : " remarks"); ?>
+                            </span>
+                        </td>
+                        <td>
                             <form class="status-form" method="POST">
-                                <input type="hidden" name="complaint_id" value="<?php echo (int) $row["id"]; ?>">
+                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                                <input type="hidden" name="complaint_id" value="<?php echo $complaint_id; ?>">
                                 <select name="status">
-                                    <option value="Pending" <?php echo ($status === "Pending") ? "selected" : ""; ?>>Pending</option>
-                                    <option value="In Progress" <?php echo ($status === "In Progress") ? "selected" : ""; ?>>In Progress</option>
-                                    <option value="Resolved" <?php echo ($status === "Resolved") ? "selected" : ""; ?>>Resolved</option>
+                                    <?php foreach (allowed_hod_statuses() as $allowed_status) { ?>
+                                        <option value="<?php echo htmlspecialchars($allowed_status); ?>" <?php echo ($status === $allowed_status) ? "selected" : ""; ?>>
+                                            <?php echo htmlspecialchars($allowed_status); ?>
+                                        </option>
+                                    <?php } ?>
                                 </select>
                                 <button type="submit" name="update_status">Update</button>
                             </form>
                         </td>
                         <td><?php echo date("d M Y, h:i A", strtotime($row["created_at"])); ?></td>
+                        <td>
+                            <a class="btn btn-secondary" href="<?php echo htmlspecialchars($detail_url); ?>">Open</a>
+                        </td>
                     </tr>
                 <?php } ?>
             </table>
@@ -261,8 +185,6 @@ $result = $stmt->get_result();
 
 </body>
 </html>
-
 <?php
-$stmt->close();
 $conn->close();
 ?>
